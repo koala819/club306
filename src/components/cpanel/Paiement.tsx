@@ -10,13 +10,15 @@ import { CheckoutHelloAsso, HelloAssoMember } from '@/src/types/models'
 
 import { getMemberForCotisation } from '@/src/lib/cpanel/membershipMember'
 import { getCountryAlpha3Code } from '@/src/lib/getCountryAlpha3Code'
+import { getMembershipConfig, getMembershipYear } from '@/src/lib/membership/year'
 import moment from 'moment'
 
 const Paiement = () => {
   const { data: dataSession } = useSession()
   const [member, setMember] = useState<HelloAssoMember>()
 
-  const currentYear = new Date().getFullYear()
+  const membershipYear = getMembershipYear()
+  const { renewalPriceCents } = getMembershipConfig()
 
   const session = useMemo(() => {
     return dataSession !== undefined
@@ -47,13 +49,13 @@ const Paiement = () => {
 
     const requestData: CheckoutHelloAsso = {
       // totalAmount: 50,
-      totalAmount: 2000,
+      totalAmount: renewalPriceCents,
       // initialAmount: 50,
-      initialAmount: 2000,
-      itemName: `Renouvellement Adhesion ${currentYear} Club 306`,
+      initialAmount: renewalPriceCents,
+      itemName: `Renouvellement Adhesion ${membershipYear} Club 306`,
       backUrl: `${clientUrl}/cpanel/`,
       errorUrl: `${clientUrl}/error/`,
-      returnUrl: `${clientUrl}/cpanel/renewMembership/?userId=${member?.id}`,
+      returnUrl: `${clientUrl}/cpanel/renewMembership/?userId=${member?.id}&year=${membershipYear}`,
       containsDonation: true,
       payer: {
         firstName: `${member?.first_name}`,
@@ -143,7 +145,7 @@ const Paiement = () => {
             <div className="mt-2 text-base font-medium text-gray-700">
               <p>
                 Nous sommes impatients de continuer cette belle aventure avec
-                vous en {currentYear}. Renouvelez votre adhésion et restons unis
+                vous en {membershipYear}. Renouvelez votre adhésion et restons unis
                 par notre passion pour les Peugeot 306.
               </p>
             </div>

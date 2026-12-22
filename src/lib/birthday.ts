@@ -27,6 +27,8 @@ export type BirthdayMember = {
   last_name: string | null
   email: string | null
   cotisation: boolean | null
+  /** Vrai si une adhesion couvre l'annee en cours (table memberships). */
+  upToDate?: boolean
   birth_date: string | null
 }
 
@@ -58,8 +60,8 @@ export function matchesAudience(
   member: BirthdayMember,
   audience: BirthdayAudience,
 ): boolean {
-  if (audience === 'paid') return member.cotisation === true
-  if (audience === 'unpaid') return member.cotisation !== true
+  if (audience === 'paid') return (member.upToDate ?? member.cotisation) === true
+  if (audience === 'unpaid') return (member.upToDate ?? member.cotisation) !== true
   return true
 }
 
@@ -182,7 +184,20 @@ export async function sendBirthdayEmails(
     throw new Error(`Lecture des membres impossible : ${error.message}`)
   }
 
-  const candidates = ((data ?? []) as BirthdayMember[]).filter(
+  const { data: paidRows, error: paidError } = await supabase
+    .from('memberships')
+    .select('member_id')
+    .gte('year', reference.getFullYear())
+
+  if (paidError) {
+    throw new Error(`Lecture des adhesions impossible : ${paidError.message}`)
+  }
+
+  const paidIds = new Set((paidRows ?? []).map((row) => row.member_id))
+
+  const candidates = ((data ?? []) as BirthdayMember[])
+    .map((member) => ({ ...member, upToDate: paidIds.has(member.id) }))
+    .filter(
     (member) =>
       isBirthdayToday(member.birth_date, reference) &&
       matchesAudience(member, cfg.audience) &&

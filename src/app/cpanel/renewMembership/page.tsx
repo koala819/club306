@@ -16,6 +16,7 @@ export default function Page() {
     const params = new URLSearchParams(window.location.search)
     const paymentCode = params.get('code')
     const checkoutIntentId = params.get('checkoutIntentId')
+    const paidYear = Number(params.get('year')) || undefined
 
     async function fetchData() {
       if (paymentCode === 'succeeded') {
@@ -45,7 +46,7 @@ export default function Page() {
         }
 
         if (userId) {
-          const confirmRenew = await confirmMembership(userId)
+          const confirmRenew = await confirmMembership(userId, paidYear, checkoutIntentId ?? undefined)
           confirmRenew ? setUpdateMemberShip(false) : setUpdateMemberShip(true)
           return
         }
@@ -62,7 +63,7 @@ export default function Page() {
             const result = await response.json()
 
             if (result && result.metadata && result.metadata.userId) {
-              const confirmRenew = await confirmMembership(result.metadata.userId)
+              const confirmRenew = await confirmMembership(result.metadata.userId, paidYear, checkoutIntentId)
               confirmRenew ? setUpdateMemberShip(false) : setUpdateMemberShip(true)
             } else {
               setUpdateMemberShip(true)
