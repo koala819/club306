@@ -7,6 +7,13 @@ async function confirmMembership(
   year: number = getMembershipYear(),
   helloassoId?: string,
 ) {
+  // L'annee vient de l'URL de retour : on n'accepte que l'annee proposee
+  // a la vente ou la precedente (paiement lance juste avant la bascule).
+  const current = getMembershipYear();
+  if (year !== current && year !== current - 1) {
+    year = current;
+  }
+
   try {
     const { error } = await supabase
       .from('memberships')
