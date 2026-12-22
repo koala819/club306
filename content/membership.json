@@ -1,0 +1,12 @@
+{
+  "_aide": {
+    "switchMonth": "Mois (1-12) a partir duquel on vend l'adhesion de l'annee SUIVANTE.",
+    "switchDay": "Jour du mois de bascule. 12 + 1 = a partir du 1er decembre, l'adhesion proposee est celle de l'annee d'apres.",
+    "newMemberPriceCents": "Prix d'une premiere adhesion, en centimes (2500 = 25 EUR).",
+    "renewalPriceCents": "Prix d'un renouvellement, en centimes (2000 = 20 EUR). Valable pour tout le monde."
+  },
+  "switchMonth": 12,
+  "switchDay": 1,
+  "newMemberPriceCents": 2500,
+  "renewalPriceCents": 2000
+}

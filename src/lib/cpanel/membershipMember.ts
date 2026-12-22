@@ -1,34 +1,28 @@
 import { NextResponse } from 'next/server';
 import supabase from 'backend/config/dbConnect';
+import { getMembershipYear } from '@/src/lib/membership/year';
 
-async function confirmMembership(id: number) {
+async function confirmMembership(
+  id: number,
+  year: number = getMembershipYear(),
+  helloassoId?: string,
+) {
   try {
-    const { data, error } = await supabase
-      .from('members')
-      .select('cotisation')
-      .eq('id', id)
-      .single();
+    const { error } = await supabase
+      .from('memberships')
+      .upsert(
+        { member_id: id, year, helloasso_id: helloassoId ?? null },
+        { onConflict: 'member_id,year' },
+      );
 
-    if (error || !data) {
+    if (error) {
       return false;
-    } else {
-      const updateMember = await supabase
-        .from('members')
-        .update({ cotisation: true })
-        .eq('id', id);
-
-      if (updateMember.error) {
-        return false;
-      } else {
-        return true;
-      }
-
-      // if (error || !data) {
-      //   return false;
-      // }
-
-      // return true;
     }
+
+    // Compatibilite avec l'ancien champ (lecture par d'autres outils).
+    await supabase.from('members').update({ cotisation: true }).eq('id', id);
+
+    return true;
   } catch (error) {
     return false;
   }

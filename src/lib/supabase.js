@@ -207,17 +207,28 @@ async function checkRegisteredMember(email, password) {
 
 async function confirmMemberShip(email) {
   try {
-    const { data, error } = await supabase
+    const { data: member, error } = await supabase
       .from('members')
-      .select('cotisation')
+      .select('id')
       .eq('email', email)
       .single()
 
-    if (error || !data) {
+    if (error || !member) {
       return false
     }
 
-    return data.cotisation === true
+    const { data: paid, error: paidError } = await supabase
+      .from('memberships')
+      .select('year')
+      .eq('member_id', member.id)
+      .gte('year', new Date().getFullYear())
+      .limit(1)
+
+    if (paidError) {
+      return false
+    }
+
+    return (paid ?? []).length > 0
   } catch (error) {
     return false
   }
