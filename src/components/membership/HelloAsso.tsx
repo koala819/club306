@@ -7,6 +7,7 @@ import { TiArrowBack } from 'react-icons/ti'
 import { CheckoutHelloAsso, PersonalInfo } from '@/src/types/models'
 
 import { getCountryAlpha3Code } from '@/src/lib/getCountryAlpha3Code'
+import { getMembershipConfig, getMembershipYear } from '@/src/lib/membership/year'
 import moment from 'moment'
 
 export const HelloAsso = ({ setStep }: any) => {
@@ -47,7 +48,8 @@ export const HelloAsso = ({ setStep }: any) => {
       return
     }
 
-    const currentYear = new Date().getFullYear()
+    const membershipYear = getMembershipYear()
+    const { newMemberPriceCents } = getMembershipConfig()
 
     const clientUrl =
       process.env.NEXT_PUBLIC_CLIENT_URL === 'http://localhost:3000'
@@ -56,10 +58,10 @@ export const HelloAsso = ({ setStep }: any) => {
 
     const requestData: CheckoutHelloAsso = {
       // totalAmount: 50,
-      totalAmount: 2500,
+      totalAmount: newMemberPriceCents,
       // initialAmount: 50,
-      initialAmount: 2500,
-      itemName: `Adhesion ${currentYear} Club 306`,
+      initialAmount: newMemberPriceCents,
+      itemName: `Adhesion ${membershipYear} Club 306`,
       backUrl: `${clientUrl}/membership/`,
       errorUrl: `${clientUrl}/error/`,
       returnUrl: `${clientUrl}/memberfinish/?userId=${memberIdFromSessionStorage}`,

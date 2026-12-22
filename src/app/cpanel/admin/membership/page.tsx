@@ -185,77 +185,6 @@ export default function Members() {
     link.click()
   }
 
-  // Fonction pour initialiser otus les comptes à false pour la cotisation
-  async function createNewYear() {
-    try {
-      //  Récupérer les membres actifs
-      const { data: activeMembers, error } = await supabase
-        .from('members')
-        .select('id')
-        .gte('id', 100)
-        .eq('cotisation', true)
-
-      if (error) {
-        console.error('Error fetching new year members:', error)
-        toast.error(
-          `Une erreur s'est produite lors de la récupération des membres : ${error.message}`,
-        )
-        return
-        // return toast({
-        //   variant: 'destructive',
-        //   title: 'Erreur',
-        //   description: `Une erreur s'est produite lors de la récupération des membres : ${error.message}`,
-        //   duration: 3000,
-        // })
-      }
-
-      if (activeMembers.length > 0) {
-        // Mettre à jour la cotisation à false pour tous
-        const { data: updateData, error: updateError } = await supabase
-          .from('members')
-          .update({ cotisation: false })
-          .gte('id', 100)
-
-        if (updateError) {
-          console.error('Error updating cotisation:', updateError)
-          toast.error(
-            `Une erreur s'est produite lors de la récupération des membres : ${updateError.message}`,
-          )
-          return
-          // return toast({
-          //   variant: 'destructive',
-          //   title: 'Erreur',
-          //   description: `Une erreur s'est produite lors de la mise à jour des cotisations : ${updateError.message}`,
-          //   duration: 3000,
-          // })
-        }
-
-        console.log('Cotisations mises à jour:', updateData)
-        toast.success(
-          'Les cotisations ont été mises à jour et les membres ont été ajoutés pour 2024',
-        )
-        // toast({
-        //   variant: 'success',
-        //   title: 'Nouvelle année créée',
-        //   description:
-        //     'Les cotisations ont été mises à jour et les membres ont été ajoutés pour 2024.',
-        //   duration: 3000,
-        // })
-      } else {
-        toast.error('Aucun membre actif')
-        // toast({
-        //   variant: 'default',
-        //   title: 'Aucun membre actif',
-        //   description:
-        //     'Aucun membre actif n’a été trouvé pour la nouvelle année.',
-        //   duration: 3000,
-        // })
-      }
-    } catch (err) {
-      console.error('Unexpected error:', err)
-    }
-  }
-
   return (
     <div className="p-4 max-w-4xl mx-auto">
       <h1 className="text-lg font-medium mb-4">Liste des Membres</h1>
@@ -263,41 +192,6 @@ export default function Members() {
         <Button onClick={exportMembers} variant="bordered">
           Exporter la Liste
         </Button>
-        {(dataSession?.user?.email === 'contact@dix31.com' ||
-          dataSession?.user?.email === 'pbesnard99@gmail.com') && (
-          <>
-            <Button onPress={onOpen}>Nouvelle Année</Button>
-            <Modal isOpen={isOpen} onOpenChange={onOpenChange}>
-              <ModalContent>
-                {(onClose) => (
-                  <>
-                    <ModalHeader className="flex flex-col gap-1">
-                      Confirmation
-                    </ModalHeader>
-                    <ModalBody>
-                      <p>
-                        Êtes-vous sûr de vouloir mettre toutes les cotisations à
-                        false ?
-                      </p>
-                    </ModalBody>
-                    <ModalFooter>
-                      <Button color="danger" variant="light" onPress={onClose}>
-                        Non
-                      </Button>
-                      <Button
-                        color="primary"
-                        onPress={onClose}
-                        onClick={createNewYear}
-                      >
-                        Oui
-                      </Button>
-                    </ModalFooter>
-                  </>
-                )}
-              </ModalContent>
-            </Modal>
-          </>
-        )}
       </div>
       TABS
       <div className="flex w-full flex-col">
