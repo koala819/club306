@@ -1,6 +1,7 @@
 import supabase from 'backend/config/dbConnect'
 import { insertWithGeneratedId } from '@/src/lib/supabase/ids'
 import bcrypt from 'bcryptjs'
+import { getMembershipYear } from '@/src/lib/membership/year'
 
 async function addNewYearCalendar(nextYear) {
   try {
@@ -232,6 +233,32 @@ async function confirmMemberShip(email) {
   } catch (error) {
     return false
   }
+}
+
+// Annee en vente mais pas encore payee par un membre a jour (ex. 2027 des le
+// 1er decembre 2026). Renvoie null s'il n'y a rien a proposer.
+async function getPendingRenewalYear(email) {
+  const year = getMembershipYear()
+  if (year === new Date().getFullYear()) return null
+
+  const { data: member, error } = await supabase
+    .from('members')
+    .select('id')
+    .eq('email', email)
+    .single()
+
+  if (error || !member) return null
+
+  const { data: paid, error: paidError } = await supabase
+    .from('memberships')
+    .select('year')
+    .eq('member_id', member.id)
+    .gte('year', year)
+    .limit(1)
+
+  if (paidError || (paid ?? []).length > 0) return null
+
+  return year
 }
 
 async function signInWithoutToken(email) {
@@ -1194,6 +1221,7 @@ export {
   checkForCanI,
   checkMail,
   confirmMemberShip,
+  getPendingRenewalYear,
   checkRegisteredMember,
   countCars,
   countCarsByModel,
