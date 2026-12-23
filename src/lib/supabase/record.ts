@@ -222,7 +222,7 @@ async function sendMailRecordDb(personalInfo: PersonalInfo) {
   }
   try {
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_CLIENT_URL}/api/mail`,
+      '/api/mail',
       options,
     )
 

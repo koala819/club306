@@ -161,7 +161,7 @@ const Paiement = () => {
                 onClick={() =>
                   signOut({
                     redirect: true,
-                    callbackUrl: `${process.env.NEXT_PUBLIC_CLIENT_URL}/login`,
+                    callbackUrl: '/login',
                   })
                 }
               >

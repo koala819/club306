@@ -25,7 +25,7 @@ async function sendConfirmationMail(
     }
 
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_CLIENT_URL}/api/mail`,
+      '/api/mail',
       options,
     )
     if (response.status === 200) {
@@ -83,7 +83,7 @@ async function sendManualValidationAlert(payload: ManualValidationAlertPayload) 
     }
 
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_CLIENT_URL}/api/mail`,
+      '/api/mail',
       options,
     )
 

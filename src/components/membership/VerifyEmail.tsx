@@ -45,7 +45,7 @@ export default function VerifyEmail() {
       body: JSON.stringify(data),
     }
 
-    await fetch(`${process.env.NEXT_PUBLIC_CLIENT_URL}/api/mail`, options).then(
+    await fetch('/api/mail', options).then(
       (response: Response) => {
         if (response.status === 200) {
           toast.success('Bienvenue au Club306')

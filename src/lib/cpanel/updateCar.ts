@@ -290,7 +290,7 @@ async function sendMailNewCarCPanel(newCar: Vehicles, memberId: number) {
         body: JSON.stringify(dataSendMail),
       }
       const data = await fetch(
-        `${process.env.NEXT_PUBLIC_CLIENT_URL}/api/mail`,
+        '/api/mail',
         options,
       )
       if (data.status === 200) {
@@ -345,7 +345,7 @@ async function sendMailRemoveCarCPanel(
         body: JSON.stringify(dataSendMail),
       }
       const data = await fetch(
-        `${process.env.NEXT_PUBLIC_CLIENT_URL}/api/mail`,
+        '/api/mail',
         options,
       )
 
@@ -418,7 +418,7 @@ async function sendMailUpdatePartCar(
             }
             try {
               const mailResponse = await fetch(
-                `${process.env.NEXT_PUBLIC_CLIENT_URL}/api/mail`,
+                '/api/mail',
                 options,
               )
               if (mailResponse.status === 200) {

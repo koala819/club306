@@ -86,7 +86,7 @@ export const Footer = ({ withMember }: { withMember: boolean }) => {
       body: JSON.stringify(data),
     }
 
-    fetch(`${process.env.NEXT_PUBLIC_CLIENT_URL}/api/mail`, options)
+    fetch('/api/mail', options)
       .then((response) => {
         if (response.status === 200) {
           toast.success('Merci de votre inscription à la newsletter')
