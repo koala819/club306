@@ -71,9 +71,7 @@ export default function App() {
 }
 
 async function fetchPhotosFromCloudinary(folder: string) {
-  const url = `${
-    process.env.NEXT_PUBLIC_CLIENT_URL
-  }/api/cloudinary?folder=${encodeURIComponent(folder)}`
+  const url = `/api/cloudinary?folder=${encodeURIComponent(folder)}`
 
   try {
     const response = await fetch(url)

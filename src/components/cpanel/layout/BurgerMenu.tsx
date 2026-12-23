@@ -64,7 +64,7 @@ export default function BurgerMenu() {
   async function handleSignout() {
     signOut({
       redirect: true,
-      callbackUrl: `${process.env.NEXT_PUBLIC_CLIENT_URL}/login`,
+      callbackUrl: '/login',
     })
   }
 

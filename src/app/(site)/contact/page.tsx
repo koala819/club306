@@ -48,7 +48,7 @@ export default function Contact() {
       body: JSON.stringify(data),
     }
 
-    fetch(`${process.env.NEXT_PUBLIC_CLIENT_URL}/api/mail`, options)
+    fetch('/api/mail', options)
       .then((response: any) => {
         response.status === 200 && toast.success('Send mail with SUCCESS :)')
         setConfirmationSend(true)
