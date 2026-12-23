@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 
 import supabase from 'backend/config/dbConnect'
+import { rejectUnauthorizedCron } from '@/src/lib/cronAuth'
 
 /**
  * Keep-alive Supabase (plan gratuit).
@@ -10,18 +11,11 @@ import supabase from 'backend/config/dbConnect'
  * compte comme activité. Inutile d'insérer puis supprimer une ligne.
  *
  * Déclenché par le cron Vercel défini dans vercel.json.
- * Protection : si CRON_SECRET est défini, l'en-tête Authorization doit
- * correspondre (Vercel l'ajoute automatiquement).
+ * Protection : voir `src/lib/cronAuth.ts`.
  */
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET
-
-  if (secret) {
-    const auth = request.headers.get('authorization')
-    if (auth !== `Bearer ${secret}`) {
-      return NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 })
-    }
-  }
+  const refused = rejectUnauthorizedCron(request)
+  if (refused) return refused
 
   const startedAt = Date.now()
 

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 
 import { sendBirthdayEmails } from '@/src/lib/birthday'
+import { rejectUnauthorizedCron } from '@/src/lib/cronAuth'
 
 /**
  * Envoi automatique des voeux d'anniversaire.
@@ -12,17 +13,8 @@ import { sendBirthdayEmails } from '@/src/lib/birthday'
  * Paramètre `?date=AAAA-MM-JJ` pour rejouer un jour donné.
  */
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET
-
-  if (secret) {
-    const auth = request.headers.get('authorization')
-    if (auth !== `Bearer ${secret}`) {
-      return NextResponse.json(
-        { ok: false, error: 'unauthorized' },
-        { status: 401 },
-      )
-    }
-  }
+  const refused = rejectUnauthorizedCron(request)
+  if (refused) return refused
 
   try {
     const url = new URL(request.url)
