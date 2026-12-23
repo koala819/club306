@@ -6,10 +6,11 @@ import Link from 'next/link'
 
 import Garage from '@/src/components/cpanel/Garage'
 
-import { returnMemberInfo } from '@/src/lib/supabase'
+import { getPendingRenewalYear, returnMemberInfo } from '@/src/lib/supabase'
 
 export function Homepage({ userMail }: { userMail: string }) {
   const [name, setName] = useState('')
+  const [renewalYear, setRenewalYear] = useState<number | null>(null)
 
   useEffect(() => {
     async function fetchData() {
@@ -20,6 +21,10 @@ export function Homepage({ userMail }: { userMail: string }) {
     fetchData()
   }, [])
 
+  useEffect(() => {
+    getPendingRenewalYear(userMail).then(setRenewalYear)
+  }, [userMail])
+
   return (
     <section>
       <div className="text-center mt-6 mb-8">
@@ -27,6 +32,17 @@ export function Homepage({ userMail }: { userMail: string }) {
           Bienvenue
         </span>
       </div>
+      {renewalYear && (
+        <div className="mx-4 flex flex-col items-center gap-3 rounded-lg border-2 border-blue-500 bg-white px-4 py-4 text-center text-gray-800 sm:flex-row sm:justify-between sm:text-left">
+          <p className="text-lg">L'adhésion {renewalYear} est ouverte.</p>
+          <Link
+            href="/cpanel/renew"
+            className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
+          >
+            Renouveler mon adhésion {renewalYear}
+          </Link>
+        </div>
+      )}
       <div className="flex flex-wrap text-justify">
         <div className="p-4 md:w-2/3 w-full">
           <div className="border-2 border-gray-200 px-4 py-6 rounded-lg dark:bg-slate-500 text-gray-700 dark:text-gray-950 text-xl leading-relaxed space-y-4">
