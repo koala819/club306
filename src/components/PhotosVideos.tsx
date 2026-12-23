@@ -21,124 +21,46 @@ export default function PhotosVideos({
   }[]
 }) {
   const router = useRouter()
-  const currentYear = new Date().getFullYear()
-
-  function organizeEventsByYear(): { [year: number]: EventsDataPicture[] } {
-    const eventsByYear: { [year: number]: EventsDataPicture[] } = {}
-    eventsData.forEach((event: EventsDataPicture) => {
-      const year = event.year
-      if (event.year !== null && event.title !== null) {
-        if (eventsByYear[year]) {
-          eventsByYear[year].push(event)
-        } else {
-          eventsByYear[year] = [event]
-        }
-      }
-    })
-    return eventsByYear
-  }
+  const years = Array.from(new Set(eventsData.map((event) => event.year))).sort(
+    (a, b) => b - a,
+  )
 
   function renderAccordionItems(): JSX.Element[] {
-    const eventsByYear = organizeEventsByYear()
-    const accordionItems: JSX.Element[] = []
-
-    // Current year
-    accordionItems.push(
+    return years.map((year) => (
       <AccordionItem
-        key={0}
-        title={currentYear.toString()}
+        key={year.toString()}
+        title={year.toString()}
         className="flex flex-col items-center"
       >
-        <div className="w-3/4 mx-auto">
-          {eventsByYear[currentYear] ? (
-            eventsData.map((event, index) => {
-              if (event.year === currentYear) {
-                return (
-                  <div key={index}>
-                    <h2>{event.title}</h2>
-                    <div
-                      className="hover:cursor-pointer"
-                      onClick={() => {
-                        const query = new URLSearchParams({
-                          year: event.year.toString(),
-                          title: event.title,
-                        }).toString()
-                        router.push(`/photosVideos/${event.id}?${query}`)
-                      }}
-                    >
-                      <Image
-                        src={event.img}
-                        alt={event.title}
-                        height={256}
-                        width={256}
-                      />
-                    </div>
-                    <p>{event.nbrPicture} photos</p>
-                  </div>
-                )
-              } else {
-                return null
-              }
-            })
-          ) : (
-            <div>
-              <h2>Rejoignez l'aventure 306 !</h2>
-              <h3>Photos a venir !</h3>
-            </div>
-          )}
+        <div>
+          {eventsData
+            .filter((event: EventsDataPicture) => event.year === year)
+            .map((event: EventsDataPicture) => (
+              <div key={event.id}>
+                <h2>{event.title}</h2>
+                <div
+                  className="hover:cursor-pointer"
+                  onClick={() => {
+                    const query = new URLSearchParams({
+                      year: event.year.toString(),
+                      title: event.title,
+                    }).toString()
+                    router.push(`/photosVideos/${event.id}?${query}`)
+                  }}
+                >
+                  <Image
+                    src={event.img}
+                    alt={event.title}
+                    height={256}
+                    width={256}
+                  />
+                </div>
+                <p>{event.nbrPicture} photos</p>
+              </div>
+            ))}
         </div>
-      </AccordionItem>,
-    )
-
-    // Previous years
-    for (let i = 1; i <= 2; i++) {
-      const year = parseInt((currentYear - i).toString())
-      accordionItems.push(
-        <AccordionItem
-          key={i}
-          title={(currentYear - i).toString()}
-          className="flex flex-col items-center"
-        >
-          <div>
-            {eventsByYear[year] ? (
-              eventsData.map((event: EventsDataPicture, index: number) => {
-                if (event.year === year) {
-                  return (
-                    <div key={index}>
-                      <h2>{event.title}</h2>
-                      <div
-                        className="hover:cursor-pointer"
-                        onClick={() => {
-                          const query = new URLSearchParams({
-                            year: event.year.toString(),
-                            title: event.title,
-                          }).toString()
-                          router.push(`/photosVideos/${event.id}?${query}`)
-                        }}
-                      >
-                        <Image
-                          src={event.img}
-                          alt={event.title}
-                          height={256}
-                          width={256}
-                        />
-                      </div>
-                      <p>{event.nbrPicture} photos</p>
-                    </div>
-                  )
-                } else {
-                  return null
-                }
-              })
-            ) : (
-              <h3>Aucune photos pour le moment !</h3>
-            )}
-          </div>
-        </AccordionItem>,
-      )
-    }
-
-    return accordionItems
+      </AccordionItem>
+    ))
   }
 
   return (
@@ -161,7 +83,7 @@ export default function PhotosVideos({
       {/* galerie */}
       <div className="columns-3 py-3 flex">
         <Accordion
-          defaultExpandedKeys={[[0].toString()]}
+          defaultExpandedKeys={years.slice(0, 1).map(String)}
           className="text-center"
         >
           {eventsData.length > 0 ? (
