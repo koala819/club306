@@ -11,11 +11,11 @@ import { useFormik } from 'formik'
 
 export default function RecoverPwd() {
   const [pwdChanged, setIsPopupOpen] = useState(false)
-  const [email, setEmail] = useState('')
+  const [token, setToken] = useState('')
 
   useEffect(() => {
-    const storedEmail = localStorage.getItem('email')
-    storedEmail !== null && setEmail(storedEmail)
+    const params = new URLSearchParams(window.location.hash.slice(1))
+    setToken(params.get('token') ?? '')
   }, [])
   const formik = useFormik({
     initialValues: {
@@ -28,7 +28,7 @@ export default function RecoverPwd() {
   async function onSubmit(values: { pwd: string }) {
     const data = {
       pwd: values.pwd,
-      email: email,
+      token,
     }
 
     const options = {
@@ -43,7 +43,11 @@ export default function RecoverPwd() {
           toast.success('Mot de Passe changé avec succès')
           setIsPopupOpen(true)
         } else {
-          toast.error('Une erreur est survenue')
+          toast.error(
+            response.status === 401
+              ? 'Lien invalide ou expiré, refaites une demande'
+              : 'Une erreur est survenue',
+          )
         }
       })
       .catch((error) => {

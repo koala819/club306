@@ -6,7 +6,6 @@ import {
   newsLetter,
   recordDb,
   removeCar,
-  sendOTP,
   updateCarInfo,
   welcomeNewMember,
 } from '@/src/lib/mails'
@@ -201,15 +200,6 @@ export async function POST(req: Request): Promise<Response> {
         }
         break
 
-      case 'rstPwd':
-        mailOptions = {
-          from: 'contact@club306.fr',
-          to: body.mail,
-          bcc: 'webmaster@club306.fr',
-          subject: 'Votre code pour définir un nouveau mot de passe',
-          html: sendOTP(body.otp),
-        }
-        break
       case 'manualValidationAlert': {
         const tableHtml = buildManualValidationTable({
           'Prénom': body.first_name,
